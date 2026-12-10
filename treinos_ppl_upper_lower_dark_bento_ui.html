@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Treinos — PPL + Upper/Lower</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0D0D10;
+      --bg-card: #18181D;
+      --bg-card-elevated: #202027;
+      --border-hairline: rgba(255, 255, 255, 0.065);
+      --text-primary: #FFFFFF;
+      --text-secondary: #8E8E93;
+      --text-muted: #5A5A62;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    .bento-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 24px;
+      transition: background-color 0.18s ease, transform 0.15s ease, border-color 0.18s ease;
+    }
+
+    .bento-card-interactive:active {
+      transform: scale(0.985);
+      background-color: var(--bg-card-elevated);
+    }
+
+    .icon-circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background-color: #1E1E24;
+      border: 1px solid var(--border-hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .icon-circle-btn:hover {
+      background-color: #27272F;
+    }
+
+    .icon-circle-btn:active {
+      transform: scale(0.94);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .short-frame-wrapper {
+      aspect-ratio: 9 / 16;
+      background-color: #111115;
+    }
+
+    /* Custom subtle input number arrows removal */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-32 selection:bg-white selection:text-[#0D0D10]">
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="max-w-xl mx-auto px-4 pt-6 sm:pt-8">
+    <!-- Dynamic Tab View Container -->
+    <main id="mainView" class="space-y-4">
+      <!-- Populated dynamically by JS -->
+    </main>
+  </div>
+
+  <!-- Floating Mini Timer Pill (Visible when timer is active on non-timer tabs) -->
+  <div id="miniTimerPill" class="fixed bottom-[82px] inset-x-0 z-30 px-4 pointer-events-none hidden">
+    <div class="max-w-xl mx-auto flex justify-center">
+      <button onclick="switchNavTab('timer')"
+        class="pointer-events-auto flex items-center gap-3 px-4 py-2 rounded-full bg-[#222229]/95 backdrop-blur-md border border-white/10 shadow-2xl">
+        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+        <span class="text-xs font-medium text-[#8E8E93]">Descanso</span>
+        <span id="miniTimerText" class="text-sm font-bold tabular-nums text-white">02:00</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Floating/Docked Minimalist 4-Icon Navigation Bar (Matching Reference Image) -->
+  <nav aria-label="Navegação Principal"
+    class="fixed bottom-0 inset-x-0 z-40 bg-[#0D0D10]/90 backdrop-blur-xl border-t border-white/[0.06] pb-safe">
+    <div class="max-w-xl mx-auto h-[72px] px-6 flex items-center justify-between">
+      
+      <!-- Tab 1: Bento Overview (4-squares grid icon) -->
+      <button onclick="switchNavTab('overview')" id="nav-overview"
+        class="flex flex-col items-center justify-center w-14 h-12 rounded-2xl transition-colors"
+        aria-label="Visão Geral">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+      </button>
+
+      <!-- Tab 2: Workout Execution & Shorts (Calendar / Session icon) -->
+      <button onclick="switchNavTab('workout')" id="nav-workout"
+        class="flex flex-col items-center justify-center w-14 h-12 rounded-2xl transition-colors"
+        aria-label="Treino do Dia">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+      </button>
+
+      <!-- Tab 3: Volume & Statistics (Bar chart icon) -->
+      <button onclick="switchNavTab('stats')" id="nav-stats"
+        class="flex flex-col items-center justify-center w-14 h-12 rounded-2xl transition-colors"
+        aria-label="Volume e Estatísticas">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+      </button>
+
+      <!-- Tab 4: Rest Timer (Timer / Stopwatch icon) -->
+      <button onclick="switchNavTab('timer')" id="nav-timer"
+        class="flex flex-col items-center justify-center w-14 h-12 rounded-2xl transition-colors"
+        aria-label="Cronômetro">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path d="M12 9v4l2.5 2.5"></path>
+          <path d="M9 2h6"></path>
+          <path d="M12 2v3"></path>
+        </svg>
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- Body Weight Quick Edit Modal -->
+  <div id="weightModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bento-card w-full max-w-sm p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-lg font-bold text-white">Registrar Peso Corporal</h3>
+        <button onclick="closeWeightModal()" class="icon-circle-btn w-8 h-8 text-xs text-[#8E8E93]">✕</button>
+      </div>
+      <p class="text-xs text-[#8E8E93] mb-4">Atualize seu peso atual em quilogramas (kg) para acompanhar sua evolução.</p>
+      <div class="flex items-baseline gap-2 bg-[#111115] border border-white/10 rounded-2xl px-4 py-3 mb-5">
+        <input id="bodyWeightInput" type="number" step="0.1" placeholder="82.5"
+          class="w-full bg-transparent text-3xl font-display font-bold text-white focus:outline-none" />
+        <span class="text-base font-semibold text-[#8E8E93]">kg</span>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeWeightModal()"
+          class="flex-1 py-3 rounded-2xl bg-[#222229] text-sm font-semibold text-[#8E8E93] hover:text-white transition-colors">
+          Cancelar
+        </button>
+        <button onclick="saveBodyWeight()"
+          class="flex-1 py-3 rounded-2xl bg-white text-sm font-bold text-[#0D0D10] hover:bg-neutral-200 transition-colors">
+          Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (Non-blocking feedback) -->
+  <div id="toastBanner" class="fixed top-5 inset-x-0 z-50 px-4 pointer-events-none hidden">
+    <div class="max-w-sm mx-auto bg-[#222229] border border-white/10 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl text-center" id="toastMessage">
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // COMPLETE 7-DAY WORKOUT DATA (SAMUEL MELLER PPL + REST + UPPER/LOWER)
+    // =========================================================================
+    const workoutData = [
+      {
+        id: "dia1",
+        dayNum: "1",
+        shortTitle: "Push",
+        weekdayHint: "Segundas",
+        fullTitle: "Peito + Ombro + Tríceps",
+        subtitle: "Push • Foco Esternal & Lateral",
+        type: "workout",
+        focus: "Peitoral médio/inferior, deltoide anterior/lateral e tríceps com ombro neutro.",
+        tip: "Mantenha as escápulas estabilizadas no banco e evite fadigar demais o tríceps antes do treino de Upper.",
+        exercises: [
+          {
+            order: 1,
+            muscle: "Peitoral Esternal",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Supino Reto na Máquina",
+              equipment: "Máquina / Smith",
+              videoId: "RILogqbMVzQ",
+              videoTitle: "Supino reto máquina",
+              duration: "0:05",
+              notes: "Carga principal do dia. Foco em adução horizontal com controle total na fase excêntrica (descida)."
+            },
+            alt: {
+              name: "Supino Reto com Halteres",
+              equipment: "Halteres + Banco Reto",
+              videoId: "YiP-Zhk5YMk",
+              videoTitle: "Supino reto com halteres",
+              duration: "0:12",
+              notes: "Excelente substituto livre: permite maior amplitude de alongamento na base e ajuste natural dos punhos."
+            }
+          },
+          {
+            order: 2,
+            muscle: "Peitoral Superior",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Crucifixo Inclinado na Polia",
+              equipment: "Cross Over + Banco 30°–45°",
+              videoId: "qyW8hCaCxsw",
+              videoTitle: "Crucifixo inclinado banco polia",
+              duration: "0:05",
+              notes: "Alinhe os cabos na direção das fibras claviculares. Alongue bem no fundo sem perder a tensão."
+            },
+            alt: {
+              name: "Supino Inclinado com Halteres (30°)",
+              equipment: "Halteres + Banco Inclinado",
+              videoId: "ZaNyRjpoki8",
+              videoTitle: "Supino inclinado com halteres",
+              duration: "0:14",
+              notes: "Banco a 30° maximiza o feixe clavicular sem sobrecarregar o deltoide anterior. Cotovelos levemente fechados."
+            }
+          },
+          {
+            order: 3,
+            muscle: "Peitoral Inferior",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Crucifixo na Polia Alta (Cross)",
+              equipment: "Polia Alta / Cross Over",
+              videoId: "_hdQD_E3deE",
+              videoTitle: "Crucifixo polia alta no cross over",
+              duration: "0:06",
+              notes: "Feche os braços de cima para baixo focando na adução da porção inferior/abdominal do peitoral."
+            },
+            alt: {
+              name: "Crucifixo Reto com Halteres",
+              equipment: "Halteres + Banco Reto",
+              videoId: "NzefUogE_Bs",
+              videoTitle: "Crucifixo reto com halteres",
+              duration: "0:11",
+              notes: "Mantenha leve semiflexão fixa nos cotovelos e pare o alongamento na linha do tronco para proteger o ombro."
+            }
+          },
+          {
+            order: 4,
+            muscle: "Deltoide Anterior",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Desenvolvimento Aberto na Máquina",
+              equipment: "Máquina de Ombros",
+              videoId: "uh0oZorifmM",
+              videoTitle: "Desenvolvimento aberto máquina",
+              duration: "0:13",
+              notes: "Cotovelos alinhados no plano frontal (ou levemente à frente no plano escapular para conforto articular)."
+            },
+            alt: {
+              name: "Desenvolvimento Sentado com Halteres",
+              equipment: "Halteres + Banco 75°–80°",
+              videoId: "DFXtzdXN_iY",
+              videoTitle: "Desenvolvimento com halteres",
+              duration: "0:15",
+              notes: "Encosto levemente inclinado (75°–80°) e cotovelos ~30° à frente do tronco para recrutamento limpo do deltoide."
+            }
+          },
+          {
+            order: 5,
+            muscle: "Deltoide Lateral",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Elevação Lateral na Polia",
+              equipment: "Polia Baixa (Altura Punho)",
+              videoId: "89J3D_XDa3A",
+              videoTitle: "Elevação Lateral Polia",
+              duration: "0:11",
+              notes: "Polia na altura do punho gera perfil de resistência ideal no início do movimento. Sem balançar o tronco."
+            },
+            alt: {
+              name: "Elevação Lateral com Halteres",
+              equipment: "Halteres",
+              videoId: "ot9nwSC1JnA",
+              videoTitle: "Elevação lateral com halteres",
+              duration: "0:12",
+              notes: "Eleve os braços no plano da escápula até a altura dos ombros conduzindo pelos cotovelos, sem impulso lombar."
+            }
+          },
+          {
+            order: 6,
+            muscle: "Tríceps (Lateral/Medial)",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Tríceps Pulley Barra Reta",
+              equipment: "Polia Alta + Barra Reta",
+              videoId: "M88Bt4MMpkI",
+              videoTitle: "Pulley tríceps barra reta",
+              duration: "0:05",
+              notes: "Ombro em posição neutra ao lado do corpo. Evita dano muscular excessivo no início da semana."
+            },
+            alt: {
+              name: "Tríceps Corda na Polia",
+              equipment: "Polia Alta + Corda",
+              videoId: "VnFopAIGO7E",
+              videoTitle: "Tríceps corda na polia",
+              duration: "0:10",
+              notes: "Estenda totalmente os cotovelos no final do movimento sem abrir os ombros, mantendo o tronco estável."
+            }
+          }
+        ]
+      },
+      {
+        id: "dia2",
+        dayNum: "2",
+        shortTitle: "Pull",
+        weekdayHint: "Terças",
+        fullTitle: "Costas + Posterior + Bíceps",
+        subtitle: "Pull • Largura & Espessura",
+        type: "workout",
+        focus: "Largura dorsal (plano frontal), espessura (upper back) e bíceps em posição encurtada.",
+        tip: "Priorize o movimento dos cotovelos em vez de puxar com o bíceps; use straps nas remadas pesadas se necessário.",
+        exercises: [
+          {
+            order: 1,
+            muscle: "Latíssimo do Dorso",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Puxada Alta Aberta (Pronada)",
+              equipment: "Polia Alta + Barra Aberta",
+              videoId: "oF-RqXrkZHU",
+              videoTitle: "Pulley frente pegada pronada",
+              duration: "0:06",
+              notes: "Plano frontal. Puxe a barra em direção ao peitoral superior sem jogar o tronco excessivamente para trás."
+            },
+            alt: {
+              name: "Puxada Alta Supinada",
+              equipment: "Polia Alta + Pegada Supinada",
+              videoId: "b5RkrNs_EGM",
+              videoTitle: "Puxada alta supinada",
+              duration: "0:11",
+              notes: "Pegada na largura dos ombros com palmas voltadas para você; excelente alavanca mecânica para o dorsal."
+            }
+          },
+          {
+            order: 2,
+            muscle: "Upper Back / Trapézio",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Remada Cavalinho Apoiada (T-Bar)",
+              equipment: "Máquina T-Bar Apoiada",
+              videoId: "pNcsDruTiS4",
+              videoTitle: "Remada cavalinho máquina",
+              duration: "0:26",
+              notes: "Apoio no peito elimina fadiga lombar. Cotovelos afastados (~60°–75°) para focar no miolo das costas."
+            },
+            alt: {
+              name: "Remada Curvada Pronada com Barra",
+              equipment: "Barra Livre",
+              videoId: "e53vSzibkO0",
+              videoTitle: "Remada curvada pronada",
+              duration: "0:14",
+              notes: "Tronco inclinado a ~45° com coluna neutra; puxe a barra em direção ao esterno/umbigo abrindo os cotovelos."
+            }
+          },
+          {
+            order: 3,
+            muscle: "Dorsal (Plano Sagital)",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Remada Unilateral na Polia Baixa",
+              equipment: "Polia Baixa + Puxador",
+              videoId: "LpQMEygJfNY",
+              videoTitle: "Remada baixa unilateral",
+              duration: "0:06",
+              notes: "Cotovelo desliza rente ao tronco em direção ao quadril. Leve flexão lateral do tronco para contração máxima."
+            },
+            alt: {
+              name: "Remada Serrote com Halter",
+              equipment: "Halter + Banco",
+              videoId: "L2FuijYFTvE",
+              videoTitle: "Remada serrote com halter",
+              duration: "0:12",
+              notes: "Puxe o halter em arco em direção ao bolso/quadril (e não verticalmente ao ombro) para ativar o latíssimo."
+            }
+          },
+          {
+            order: 4,
+            muscle: "Deltoide Posterior",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Crucifixo Inverso na Polia Alta",
+              equipment: "Cross Over (Polia Alta)",
+              videoId: "VxGLc_ZL_04",
+              videoTitle: "Crucifixo inverso na polia alta",
+              duration: "0:14",
+              notes: "Alinhe o braço exatamente no vetor do cabo sem fechar demais as escápulas para isolar o posterior de ombro."
+            },
+            alt: {
+              name: "Crucifixo Inverso com Halteres (Banco)",
+              equipment: "Halteres + Banco Inclinado",
+              videoId: "Z3hRQSnfcys",
+              videoTitle: "Crucifixo inverso com halteres",
+              duration: "0:11",
+              notes: "Peito apoiado no banco inclinado elimina qualquer balanço; abra os braços com cotovelos semiflexionados."
+            }
+          },
+          {
+            order: 5,
+            muscle: "Bíceps (Posição Encurtada)",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Rosca Scott (Máquina / Banco)",
+              equipment: "Banco Scott / Máquina",
+              videoId: "90_d-DsrOkE",
+              videoTitle: "Rosca Scott execução",
+              duration: "0:11",
+              notes: "Ombro levemente flexionado à frente coloca máxima tensão na base do movimento e pico de contração."
+            },
+            alt: {
+              name: "Rosca Concentrada com Halter",
+              equipment: "Halter + Banco",
+              videoId: "c0vYYI_mbXU",
+              videoTitle: "Rosca concentrada com halter",
+              duration: "0:10",
+              notes: "Braço travado na parte interna da coxa reproduz a estabilidade do banco Scott com foco no pico de contração."
+            }
+          },
+          {
+            order: 6,
+            muscle: "Braquiorradial / Braquial",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Rosca Martelo com Halteres",
+              equipment: "Halteres (Pegada Neutra)",
+              videoId: "GilFwBs_kOs",
+              videoTitle: "Rosca martelo com halteres",
+              duration: "0:08",
+              notes: "Pegada neutra (polegares para cima) maximiza a tensão no braquiorradial e braquial sem roubar com o ombro."
+            },
+            alt: {
+              name: "Rosca Direta com Barra W",
+              equipment: "Barra W",
+              videoId: "fjS0CqDR4v8",
+              videoTitle: "Rosca direta com barra W",
+              duration: "0:12",
+              notes: "Pegada semipronada/semissupinada na curvatura da barra W alivia o estresse nos punhos e permite boa carga."
+            }
+          }
+        ]
+      },
+      {
+        id: "dia3",
+        dayNum: "3",
+        shortTitle: "Legs 1",
+        weekdayHint: "Quartas",
+        fullTitle: "Pernas — Lower 1",
+        subtitle: "Legs • Posterior + Agachamento",
+        type: "workout",
+        focus: "Iniciar pela cadeia posterior e utilizar um padrão de agachamento mais vertical.",
+        tip: "Começar pela cadeira flexora aquece e lubrifica os joelhos antes do agachamento pesado sem prejudicar sua força.",
+        exercises: [
+          {
+            order: 1,
+            muscle: "Posterior de Coxa",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Cadeira Flexora",
+              equipment: "Cadeira Flexora",
+              videoId: "T46yKiz8laY",
+              videoTitle: "Cadeira flexora execução",
+              duration: "0:11",
+              notes: "Incline levemente o tronco à frente para pré-alongar os isquiotibiais na origem do quadril."
+            },
+            alt: {
+              name: "Mesa Flexora",
+              equipment: "Mesa Flexora",
+              videoId: "IXg1PQ_5gmw",
+              videoTitle: "Mesa Flexora",
+              duration: "0:05",
+              notes: "Mantenha o quadril pressionado contra o banco durante toda a flexão para não compensar com a lombar."
+            }
+          },
+          {
+            order: 2,
+            muscle: "Adutores do Quadril",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Cadeira Adutora",
+              equipment: "Cadeira Adutora",
+              videoId: "XbhmXUYp8hs",
+              videoTitle: "Cadeira Adutora",
+              duration: "0:12",
+              notes: "Mantenha o glúteo firme no banco e controle o retorno da carga na fase de abertura."
+            },
+            alt: {
+              name: "Leg Press Pés Altos e Afastados",
+              equipment: "Leg Press 45°",
+              videoId: "NY5fw4Zaofg",
+              videoTitle: "Leg press pés altos e afastados",
+              duration: "0:13",
+              notes: "Base bem afastada com pontas dos pés giradas para fora recruta fortemente o adutor magno."
+            }
+          },
+          {
+            order: 3,
+            muscle: "Quadríceps",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Agachamento Hack na Máquina",
+              equipment: "Máquina Hack",
+              videoId: "x0waoZh8pnk",
+              videoTitle: "Agachamento Hack detalhes",
+              duration: "0:18",
+              notes: "Pés posicionados para permitir máxima flexão de joelho com calcanhares fixos na plataforma."
+            },
+            alt: {
+              name: "Agachamento Livre com Barra",
+              equipment: "Barra Livre + Rack",
+              videoId: "Fpens-iRVmI",
+              videoTitle: "Agachamento livre com barra",
+              duration: "0:15",
+              notes: "Desça controlando com tronco firme e joelhos acompanhando a linha da ponta dos pés até quebrar a paralela."
+            }
+          },
+          {
+            order: 4,
+            muscle: "Glúteo Máximo",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Elevação Pélvica na Máquina",
+              equipment: "Máquina Hip Thrust",
+              videoId: "wZLvX39PqsA",
+              videoTitle: "Elevação Pélvica Guiada",
+              duration: "0:15",
+              notes: "Faça uma pausa de 1 segundo no topo da extensão de quadril mantendo as costelas fechadas."
+            },
+            alt: {
+              name: "Elevação Pélvica com Barra",
+              equipment: "Barra Olímpica + Banco",
+              videoId: "ICdsKf6yTys",
+              videoTitle: "Elevação pélvica com barra",
+              duration: "0:14",
+              notes: "Apoie a ponta inferior das escápulas no banco, tíbias verticais no topo e queixo levemente recolhido."
+            }
+          },
+          {
+            order: 5,
+            muscle: "Quadríceps / Reto Femoral",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Cadeira Extensora (Encosto Inclinado)",
+              equipment: "Cadeira Extensora",
+              videoId: "PzIfB9MiiX8",
+              videoTitle: "Cadeira Extensora",
+              duration: "0:06",
+              notes: "Encosto mais inclinado para trás alonga mais o reto femoral. Segure 1s no topo."
+            },
+            alt: {
+              name: "Agachamento Búlgaro (Foco Quadríceps)",
+              equipment: "Halteres + Banco",
+              videoId: "ZpIMkV6cf7c",
+              videoTitle: "Agachamento búlgaro foco quadríceps",
+              duration: "0:14",
+              notes: "Passo ligeiramente mais curto e tronco mais ereto projetam o joelho à frente para maximizar o quadríceps."
+            }
+          },
+          {
+            order: 6,
+            muscle: "Gastrocnêmio",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Panturrilha em Pé na Máquina",
+              equipment: "Máquina Panturrilha em Pé",
+              videoId: "EILF4iyBxSQ",
+              videoTitle: "Execução Panturrilha em Pé",
+              duration: "0:11",
+              notes: "Joelhos estendidos. Pausa de 1 a 2 segundos no ponto máximo de alongamento embaixo (sem quicar)."
+            },
+            alt: {
+              name: "Panturrilha no Leg Press 45°",
+              equipment: "Leg Press 45°",
+              videoId: "erUNxqpFxkc",
+              videoTitle: "Panturrilha no leg press 45",
+              duration: "0:07",
+              notes: "Joelhos quase estendidos (destravados) para manter o gastrocnêmio alongado; amplitude completa."
+            }
+          }
+        ]
+      },
+      {
+        id: "dia4",
+        dayNum: "4",
+        shortTitle: "Descanso",
+        weekdayHint: "Quintas",
+        fullTitle: "Recuperação & Cardio Leve",
+        subtitle: "Day Off • Restauro Neural",
+        type: "rest",
+        focus: "Recuperação do Sistema Nervoso Central (SNC) e articulações antes do bloco Upper/Lower.",
+        tip: "Não faça treinos extras de braço ou abdômen pesado hoje; a síntese proteica do bloco PPL está no auge.",
+        recoveryItems: [
+          {
+            title: "Descanso Neural & Articular",
+            desc: "Após 3 dias seguidos de alta intensidade (falha técnica), o dia off restaura a capacidade de recrutamento motor para o dia de Upper."
+          },
+          {
+            title: "Cardio Leve em Zona 2 (Opcional)",
+            desc: "20 a 30 minutos de caminhada inclinada ou bicicleta ergométrica em ritmo conversacional (115–135 bpm) para melhorar a capilarização."
+          },
+          {
+            title: "Hidratação & Nutrição",
+            desc: "Mantenha a ingestão diária de proteínas (1.8g a 2.2g/kg) e carboidratos idêntica aos dias de treino para reposição de glicogênio."
+          }
+        ]
+      },
+      {
+        id: "dia5",
+        dayNum: "5",
+        shortTitle: "Upper",
+        weekdayHint: "Sextas",
+        fullTitle: "Superiores Completo",
+        subtitle: "Upper • Zigue-zague & Braços",
+        type: "workout",
+        focus: "Formato 'zigue-zague' (alternando peito e costas) e exercícios de braço em posição alongada.",
+        tip: "Alternar peito e costas dá mais tempo de descanso local entre estímulos do mesmo músculo, mantendo a carga alta.",
+        exercises: [
+          {
+            order: 1,
+            muscle: "Peitoral Clavicular",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Supino Inclinado na Máquina",
+              equipment: "Máquina / Smith Inclinado",
+              videoId: "KK5ZSj22h7s",
+              videoTitle: "Supino inclinado máquina",
+              duration: "0:05",
+              notes: "Cotovelos um pouco mais fechados em relação ao supino reto do Dia 1 para variar o ângulo."
+            },
+            alt: {
+              name: "Supino Inclinado com Halteres",
+              equipment: "Halteres + Banco Inclinado",
+              videoId: "wkUemXl4vFI",
+              videoTitle: "Supino inclinado com halteres",
+              duration: "0:13",
+              notes: "Ótimo substituto livre com trajetória convergente natural para a porção superior do peitoral."
+            }
+          },
+          {
+            order: 2,
+            muscle: "Dorsal (Plano Sagital)",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Puxada Fechada com Triângulo",
+              equipment: "Polia Alta + Triângulo",
+              videoId: "ySLFHxmJ_Sc",
+              videoTitle: "Puxada fechada triângulo",
+              duration: "0:06",
+              notes: "Complementa a puxada aberta do Dia 2 trabalhando extensão de ombro no plano sagital."
+            },
+            alt: {
+              name: "Puxada Alta Supinada na Barra",
+              equipment: "Polia Alta / Barra Fixa",
+              videoId: "b5RkrNs_EGM",
+              videoTitle: "Puxada alta supinada",
+              duration: "0:11",
+              notes: "Também trabalha extensão de ombro no plano sagital com foco direto nas fibras inferiores do latíssimo."
+            }
+          },
+          {
+            order: 3,
+            muscle: "Peitoral (Adução)",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Peck Deck (Voador Peitoral)",
+              equipment: "Máquina Peck Deck",
+              videoId: "MENdoLpyj7c",
+              videoTitle: "Peck deck voador peitoral",
+              duration: "0:07",
+              notes: "Adução horizontal isolada com perfil de resistência constante para finalizar o peitoral."
+            },
+            alt: {
+              name: "Crucifixo Reto com Halteres",
+              equipment: "Halteres + Banco Reto",
+              videoId: "Ix7jftDVnXY",
+              videoTitle: "Crucifixo reto com halteres",
+              duration: "0:11",
+              notes: "Adução horizontal livre com grande sobrecarga na posição alongada do peitoral."
+            }
+          },
+          {
+            order: 4,
+            muscle: "Trapézio Médio / Romboides",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Retração Escapular na Máquina / Remada",
+              equipment: "T-Bar / Remada Máquina",
+              videoId: "3DlgbmCYzL0",
+              videoTitle: "Retração escapular na remada",
+              duration: "0:08",
+              notes: "Foco isolado na adução das escápulas sem gerar fadiga excessiva no deltoide posterior."
+            },
+            alt: {
+              name: "Remada Curvada Aberta com Barra",
+              equipment: "Barra Livre",
+              videoId: "gUBuI0nWuGY",
+              videoTitle: "Remada curvada aberta com barra",
+              duration: "0:13",
+              notes: "Pegada mais aberta que a largura dos ombros direciona o trabalho para trapézio médio, romboides e upper back."
+            }
+          },
+          {
+            order: 5,
+            muscle: "Deltoide Lateral",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Elevação Lateral na Máquina / Polia",
+              equipment: "Máquina / Polia",
+              videoId: "dgpts8LHOLc",
+              videoTitle: "Elevação lateral máquina/polia",
+              duration: "0:15",
+              notes: "Variação diferente do Dia 1 para estimular o deltoide lateral em outra curva de resistência."
+            },
+            alt: {
+              name: "Elevação Lateral com Halteres",
+              equipment: "Halteres",
+              videoId: "7q282CL_DSU",
+              videoTitle: "Elevação lateral com halteres",
+              duration: "0:12",
+              notes: "Controle a descida em 2 segundos sem deixar os halteres baterem na coxa entre as repetições."
+            }
+          },
+          {
+            order: 6,
+            muscle: "Bíceps (Posição Alongada)",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Rosca Inclinada 45° com Halteres",
+              equipment: "Halteres + Banco 45°",
+              videoId: "JQhifspiGKk",
+              videoTitle: "Rosca bíceps 45",
+              duration: "0:19",
+              notes: "Ombro estendido atrás da linha do tronco alonga ao máximo a cabeça longa do bíceps (complementa a Scott)."
+            },
+            alt: {
+              name: "Rosca Direta com Barra W",
+              equipment: "Barra W",
+              videoId: "o6_vYIbPukI",
+              videoTitle: "Rosca direta barra W",
+              duration: "0:11",
+              notes: "Excelente opção pesada e estável caso não haja banco inclinado disponível; evite jogar os cotovelos à frente."
+            }
+          },
+          {
+            order: 7,
+            muscle: "Tríceps (Cabeça Longa)",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Tríceps Francês na Polia (Corda)",
+              equipment: "Polia + Corda",
+              videoId: "IoawExktILM",
+              videoTitle: "Tríceps francês na polia",
+              duration: "0:06",
+              notes: "Cotovelo elevado acima da cabeça alonga a cabeça longa do tríceps (complementa o pulley do Dia 1)."
+            },
+            alt: {
+              name: "Tríceps Francês com Halter",
+              equipment: "Halter",
+              videoId: "TkGyrH6EQK4",
+              videoTitle: "Tríceps francês com halter",
+              duration: "0:12",
+              notes: "Pode ser feito unilateral ou bilateral sentado; desça o halter atrás da nuca mantendo o cotovelo para cima."
+            }
+          }
+        ]
+      },
+      {
+        id: "dia6",
+        dayNum: "6",
+        shortTitle: "Lower 2",
+        weekdayHint: "Sábados",
+        fullTitle: "Pernas — Lower 2",
+        subtitle: "Lower • Stiff + Leg Press 45°",
+        type: "workout",
+        focus: "Variação de ângulos em relação ao Lower 1, iniciando com dobradiça de quadril.",
+        tip: "Como o dia seguinte é descanso total, dê tudo na intensidade e progressão deste treino.",
+        exercises: [
+          {
+            order: 1,
+            muscle: "Posterior / Glúteo",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Stiff com Barra",
+              equipment: "Barra Livre",
+              videoId: "6ZbS3jXheMw",
+              videoTitle: "Stiff com barra",
+              duration: "0:08",
+              notes: "Joelhos semi-estendidos fixos; empurre o quadril para trás até o limite máximo de alongamento."
+            },
+            alt: {
+              name: "Stiff com Halteres",
+              equipment: "Halteres",
+              videoId: "BU_87JJzNA4",
+              videoTitle: "Stiff com halteres",
+              duration: "0:12",
+              notes: "Halteres rentes às pernas facilitam o ajuste do centro de gravidade e o conforto da coluna lombar."
+            }
+          },
+          {
+            order: 2,
+            muscle: "Glúteo Médio / Superior",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Cadeira Abdutora",
+              equipment: "Cadeira Abdutora",
+              videoId: "nabhYLtz8Gg",
+              videoTitle: "Cadeira abdutora",
+              duration: "0:06",
+              notes: "Tronco levemente inclinado à frente ou reto conforme conforto, controlando a volta."
+            },
+            alt: {
+              name: "Abdução de Quadril na Polia Baixa",
+              equipment: "Polia Baixa + Tornozeleira",
+              videoId: "3NqFRDKdY8o",
+              videoTitle: "Abdução na polia baixa",
+              duration: "0:11",
+              notes: "Cruze a perna levemente à frente do corpo no início para aumentar a amplitude de alongamento do glúteo médio."
+            }
+          },
+          {
+            order: 3,
+            muscle: "Quadríceps",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Leg Press 45° (Pés Baixos)",
+              equipment: "Leg Press 45°",
+              videoId: "DQ4-HXFlKXI",
+              videoTitle: "Leg press 45 como fazer",
+              duration: "0:07",
+              notes: "Pés um pouco mais baixos na plataforma e encosto mais deitado para maximizar a flexão de joelho."
+            },
+            alt: {
+              name: "Agachamento Livre com Barra",
+              equipment: "Barra Livre + Rack",
+              videoId: "PAw3blyDxM0",
+              videoTitle: "Agachamento livre com barra",
+              duration: "0:14",
+              notes: "Substituto completo para quadríceps e glúteos; controle a descida e suba mantendo o tronco estável."
+            }
+          },
+          {
+            order: 4,
+            muscle: "Posterior de Coxa",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Mesa Flexora",
+              equipment: "Mesa Flexora",
+              videoId: "IRz4e6uYAGU",
+              videoTitle: "Mesa flexora execução",
+              duration: "0:05",
+              notes: "Trabalha flexão de joelho com quadril neutro (complementando a cadeira flexora do Lower 1)."
+            },
+            alt: {
+              name: "Cadeira Flexora",
+              equipment: "Cadeira Flexora",
+              videoId: "MqhoP1kWMA8",
+              videoTitle: "Cadeira flexora execução",
+              duration: "0:11",
+              notes: "Caso não haja mesa flexora, repita a cadeira flexora mantendo o tronco ereto para variar o ângulo do quadril."
+            }
+          },
+          {
+            order: 5,
+            muscle: "Glúteo / Quadríceps",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Leg Press Horizontal Unilateral",
+              equipment: "Leg Press Horizontal",
+              videoId: "exu4emwqwzU",
+              videoTitle: "Leg Press horizontal unilateral",
+              duration: "0:23",
+              notes: "Alta flexão de quadril gera excelente estímulo para glúteo máximo sem sobrecarga axial na coluna."
+            },
+            alt: {
+              name: "Agachamento Búlgaro com Halteres",
+              equipment: "Halteres + Banco",
+              videoId: "v-bItsW7fUI",
+              videoTitle: "Agachamento búlgaro com halteres",
+              duration: "0:14",
+              notes: "Passo ligeiramente mais longo e leve inclinação do tronco à frente maximizam glúteo máximo e adutores."
+            }
+          },
+          {
+            order: 6,
+            muscle: "Quadríceps",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Cadeira Extensora (Banco 90°)",
+              equipment: "Cadeira Extensora",
+              videoId: "u68RNdfZymA",
+              videoTitle: "Técnica correta cadeira extensora",
+              duration: "0:05",
+              notes: "Encosto mais reto em relação ao Lower 1 para variar o comprimento muscular do reto femoral."
+            },
+            alt: {
+              name: "Agachamento Hack (Pés Baixos)",
+              equipment: "Máquina Hack",
+              videoId: "Ic2hqtCdNOg",
+              videoTitle: "Agachamento Hack pés baixos",
+              duration: "0:16",
+              notes: "Pés posicionados mais abaixo na plataforma aumentam a demanda de extensão de joelho sobre o quadríceps."
+            }
+          },
+          {
+            order: 7,
+            muscle: "Gastrocnêmio",
+            sets: 2,
+            reps: "5–9 reps",
+            rir: "S1: RIR 1 • S2: Falha",
+            main: {
+              name: "Panturrilha no Leg Press",
+              equipment: "Leg Press 45°",
+              videoId: "d3aIFPe4wDs",
+              videoTitle: "Panturrilha no leg press",
+              duration: "0:07",
+              notes: "Joelhos quase estendidos (nunca hiperestendidos). Pausa no alongamento embaixo."
+            },
+            alt: {
+              name: "Panturrilha em Pé na Máquina",
+              equipment: "Máquina Panturrilha em Pé",
+              videoId: "o1CyKLbUPAM",
+              videoTitle: "Panturrilha em pé na máquina",
+              duration: "0:11",
+              notes: "Mesmo padrão com joelhos estendidos; controle total na descida e pausa de 1–2s no alongamento."
+            }
+          }
+        ]
+      },
+      {
+        id: "dia7",
+        dayNum: "7",
+        shortTitle: "Descanso",
+        weekdayHint: "Domingos",
+        fullTitle: "Descanso Total & Fechamento",
+        subtitle: "Day Off • Novo Ciclo",
+        type: "rest",
+        focus: "Recuperação completa antes de reiniciar o ciclo no Dia 1 (Push).",
+        tip: "Revise suas anotações de carga da semana: onde bateu 9 reps na Série 1 e Série 2, aumente a carga na próxima semana!",
+        recoveryItems: [
+          {
+            title: "Progressão de Carga Dupla",
+            desc: "Mantenha o mesmo peso até realizar 9 repetições limpas na primeira série. Ao atingir o teto (5–9 reps), aumente 2kg a 5kg no próximo ciclo."
+          },
+          {
+            title: "Qualidade do Sono",
+            desc: "Busque 7h30 a 8h30 de sono. A consolidação da hipertrofia e recuperação tendínea dependem diretamente do sono profundo."
+          },
+          {
+            title: "Mobilidade Leve",
+            desc: "10 minutos de alongamento leve de ombros, peitoral e flexores de quadril preparam a postura para o treino de Push de amanhã."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // PERSISTENT STATE MANAGEMENT (LOCALSTORAGE)
+    // =========================================================================
+    let currentNavTab = "overview"; // 'overview' | 'workout' | 'stats' | 'timer'
+    let activeDayIndex = 0;
+
+    let savedLogs = JSON.parse(localStorage.getItem("ppl_ul_logs_v2") || "{}");
+    let selectedVariants = JSON.parse(localStorage.getItem("ppl_ul_variants_v1") || "{}");
+    let bodyWeightData = JSON.parse(localStorage.getItem("ppl_ul_bodyweight_v1") || JSON.stringify({
+      weight: 82.0,
+      updatedAt: Date.now() - 31 * 60 * 1000
+    }));
+    let completedDates = JSON.parse(localStorage.getItem("ppl_ul_dates_v1") || "[]");
+
+    // Seed subtle realistic consistency dates if completely empty on first launch
+    if (completedDates.length === 0) {
+      const now = new Date();
+      const seedOffsets = [-42, -39, -35, -31, -28, -24, -19, -15, -12, -8, -4, -1];
+      completedDates = seedOffsets.map(offset => {
+        const d = new Date(now);
+        d.setDate(now.getDate() + offset);
+        return d.toISOString().slice(0, 10);
+      });
+      localStorage.setItem("ppl_ul_dates_v1", JSON.stringify(completedDates));
+    }
+
+    function persistAll() {
+      localStorage.setItem("ppl_ul_logs_v2", JSON.stringify(savedLogs));
+      localStorage.setItem("ppl_ul_variants_v1", JSON.stringify(selectedVariants));
+      localStorage.setItem("ppl_ul_bodyweight_v1", JSON.stringify(bodyWeightData));
+      localStorage.setItem("ppl_ul_dates_v1", JSON.stringify(completedDates));
+    }
+
+    function recordTodayWorkoutDate() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (!completedDates.includes(todayStr)) {
+        completedDates.push(todayStr);
+        persistAll();
+      }
+    }
+
+    function getSelectedVariant(dayId, exOrder) {
+      return selectedVariants[`${dayId}_ex${exOrder}`] || "main";
+    }
+
+    function setExerciseVariant(dayId, exOrder, variant) {
+      selectedVariants[`${dayId}_ex${exOrder}`] = variant;
+      persistAll();
+      renderCurrentTab();
+    }
+
+    function setDayVariantsBatch(dayId, variant) {
+      const day = workoutData.find(d => d.id === dayId);
+      if (!day || day.type !== "workout") return;
+      day.exercises.forEach(ex => {
+        selectedVariants[`${dayId}_ex${ex.order}`] = variant;
+      });
+      persistAll();
+      renderCurrentTab();
+      showToast(variant === "alt" ? "Alternativas ativadas para o dia" : "Exercícios principais restaurados");
+    }
+
+    function updateLog(dayId, exOrder, variantKey, setNum, field, value) {
+      const key = `${dayId}_ex${exOrder}_${variantKey}_s${setNum}`;
+      if (!savedLogs[key]) savedLogs[key] = { kg: "", reps: "", done: false };
+      savedLogs[key][field] = value;
+      persistAll();
+    }
+
+    function toggleSetDone(dayId, exOrder, variantKey, setNum) {
+      const key = `${dayId}_ex${exOrder}_${variantKey}_s${setNum}`;
+      if (!savedLogs[key]) savedLogs[key] = { kg: "", reps: "", done: false };
+      savedLogs[key].done = !savedLogs[key].done;
+      if (savedLogs[key].done) {
+        recordTodayWorkoutDate();
+      }
+      persistAll();
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // METRICS & PROGRESS HELPERS
+    // =========================================================================
+    function getDayCompletion(day) {
+      if (day.type !== "workout") return { completed: 0, total: 0, pct: 100 };
+      let completed = 0;
+      const total = day.exercises.length * 2;
+      day.exercises.forEach(ex => {
+        const vKey = getSelectedVariant(day.id, ex.order);
+        const s1 = savedLogs[`${day.id}_ex${ex.order}_${vKey}_s1`];
+        const s2 = savedLogs[`${day.id}_ex${ex.order}_${vKey}_s2`];
+        if (s1 && s1.done) completed++;
+        if (s2 && s2.done) completed++;
+      });
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+      return { completed, total, pct };
+    }
+
+    function calculateWeeklyVolumeKg() {
+      let totalKg = 0;
+      workoutData.forEach(day => {
+        if (day.type !== "workout") return;
+        day.exercises.forEach(ex => {
+          ["main", "alt"].forEach(vKey => {
+            [1, 2].forEach(sNum => {
+              const entry = savedLogs[`${day.id}_ex${ex.order}_${vKey}_s${sNum}`];
+              if (entry && entry.done) {
+                const kg = parseFloat(entry.kg) || 0;
+                const reps = parseFloat(entry.reps) || 0;
+                totalKg += kg * reps;
+              }
+            });
+          });
+        });
+      });
+      return Math.round(totalKg);
+    }
+
+    function formatRelativeTime(timestamp) {
+      const diffMin = Math.max(1, Math.floor((Date.now() - timestamp) / 60000));
+      if (diffMin < 60) return `há ${diffMin} min`;
+      const diffHrs = Math.floor(diffMin / 60);
+      if (diffHrs < 24) return `há ${diffHrs}h`;
+      const diffDays = Math.floor(diffHrs / 24);
+      return `há ${diffDays}d`;
+    }
+
+    // SVG Circular Progress Ring Generator (Matching Reference Image)
+    function renderProgressRing(label, pct, size = 56, strokeWidth = 3.5) {
+      const radius = (size - strokeWidth) / 2;
+      const circumference = 2 * Math.PI * radius;
+      const clampedPct = Math.max(0, Math.min(100, pct));
+      // Show subtle partial arc even at 0% (like reference image "1" & "2" rings)
+      const displayPct = clampedPct === 0 ? 32 : clampedPct;
+      const offset = circumference - (displayPct / 100) * circumference;
+
+      return `
+        <div class="relative inline-flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
+          <svg class="-rotate-90" width="${size}" height="${size}">
+            <circle
+              cx="${size / 2}" cy="${size / 2}" r="${radius}"
+              fill="transparent"
+              stroke="rgba(255,255,255,0.12)"
+              stroke-width="${strokeWidth}" />
+            <circle
+              cx="${size / 2}" cy="${size / 2}" r="${radius}"
+              fill="transparent"
+              stroke="#FFFFFF"
+              stroke-width="${strokeWidth}"
+              stroke-linecap="round"
+              stroke-dasharray="${circumference}"
+              stroke-dashoffset="${offset}"
+              style="transition: stroke-dashoffset 0.35s ease;" />
+          </svg>
+          <span class="absolute font-display font-bold text-white ${size >= 52 ? 'text-base' : 'text-xs'}">
+            ${label}
+          </span>
+        </div>
+      `;
+    }
+
+    // 3-Month Dot Matrix Calendar (Matching Reference Image's Jan / Feb / Mar card)
+    function renderThreeMonthDotMatrix() {
+      const monthNames = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+      const now = new Date();
+      const months = [];
+
+      for (let offset = -2; offset <= 0; offset++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        const year = d.getFullYear();
+        const month = d.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const dots = [];
+
+        for (let day = 1; day <= 28; day++) {
+          if (day <= daysInMonth) {
+            const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+            const isTrained = completedDates.includes(iso);
+            dots.push(`
+              <span class="w-1.5 h-1.5 rounded-full transition-all ${
+                isTrained
+                  ? "bg-white shadow-[0_0_6px_rgba(255,255,255,0.85)] scale-110"
+                  : "bg-white/[0.14]"
+              }"></span>
+            `);
+          } else {
+            dots.push(`<span class="w-1.5 h-1.5 rounded-full bg-white/[0.04]"></span>`);
+          }
+        }
+
+        months.push(`
+          <div class="flex flex-col items-center">
+            <span class="text-[11px] font-semibold text-[#8E8E93] mb-2.5">${monthNames[month]}</span>
+            <div class="grid grid-cols-7 gap-x-2 gap-y-2">
+              ${dots.join("")}
+            </div>
+          </div>
+        `);
+      }
+
+      return `
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-1 pb-5">
+          ${months.join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // YOUTUBE SHORTS LAZY THUMBNAIL -> ON-DEMAND 9:16 IFRAME
+    // =========================================================================
+    function renderShortMediaBox(dayId, exOrder, variantKey, variantData) {
+      const containerId = `short-box-${dayId}-${exOrder}-${variantKey}`;
+      const thumbUrl = `https://i.ytimg.com/vi/${variantData.videoId}/hqdefault.jpg`;
+      const shortUrl = `https://www.youtube.com/shorts/${variantData.videoId}`;
+
+      return `
+        <div class="w-full sm:w-40 shrink-0 flex flex-col gap-2">
+          <div id="${containerId}"
+            class="short-frame-wrapper w-full max-w-[200px] mx-auto sm:max-w-none rounded-[18px] border border-white/10 overflow-hidden relative group cursor-pointer"
+            onclick="activateShortPlayer('${containerId}', '${variantData.videoId}', '${variantData.name.replace(/'/g, "\\'")}')">
+            
+            <img src="${thumbUrl}"
+              onerror="this.onerror=null;this.src='https://placehold.co/360x640/18181D/FFFFFF?text=Demo';"
+              alt="Demonstração: ${variantData.name}"
+              loading="lazy"
+              class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/35"></div>
+
+            <!-- Top Duration Pill -->
+            <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-semibold text-white">
+                Short
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-md text-[10px] font-medium text-[#8E8E93] tabular-nums">
+                ${variantData.duration}
+              </span>
+            </div>
+
+            <!-- Center Clean White Glass Play Button -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center p-2">
+              <div class="w-11 h-11 rounded-full bg-white/95 text-[#0D0D10] flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                <svg class="w-4 h-4 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Bottom Title -->
+            <div class="absolute bottom-2.5 inset-x-2.5">
+              <p class="text-[10px] font-medium text-white/85 truncate text-center">
+                ${variantData.videoTitle}
+              </p>
+            </div>
+          </div>
+
+          <a href="${shortUrl}" target="_blank" rel="noopener noreferrer"
+            class="w-full max-w-[200px] mx-auto sm:max-w-none py-1.5 px-3 rounded-xl bg-[#202027] hover:bg-[#282830] border border-white/[0.06] text-[11px] font-medium text-[#8E8E93] hover:text-white flex items-center justify-center gap-1.5 transition-colors">
+            <svg class="w-3.5 h-3.5 text-white/80 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+            <span>Abrir no YouTube</span>
+          </a>
+        </div>
+      `;
+    }
+
+    function activateShortPlayer(containerId, videoId, title, autoplay = true) {
+      const box = document.getElementById(containerId);
+      if (!box || box.dataset.loaded === "true") return;
+
+      box.dataset.loaded = "true";
+      box.classList.remove("cursor-pointer", "group");
+      box.onclick = null;
+
+      const autoParam = autoplay ? "1" : "0";
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=${autoParam}&loop=1&playlist=${videoId}&rel=0&modestbranding=1&playsinline=1`;
+
+      box.innerHTML = `
+        <iframe
+          src="${embedUrl}"
+          title="${title}"
+          class="w-full h-full border-0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          loading="lazy">
+        </iframe>
+      `;
+    }
+
+    function loadAllDayVideos() {
+      const day = workoutData[activeDayIndex];
+      if (day.type !== "workout") return;
+
+      day.exercises.forEach((ex, index) => {
+        const variantKey = getSelectedVariant(day.id, ex.order);
+        const variantData = ex[variantKey];
+        const containerId = `short-box-${day.id}-${ex.order}-${variantKey}`;
+        activateShortPlayer(containerId, variantData.videoId, variantData.name, index === 0);
+      });
+
+      const btn = document.getElementById("loadAllVideosBtn");
+      if (btn) {
+        btn.textContent = "Vídeos Carregados ✓";
+        btn.classList.add("text-white");
+      }
+    }
+
+    // =========================================================================
+    // TAB 1: BENTO OVERVIEW (MATCHING REFERENCE IMAGE LAYOUT)
+    // =========================================================================
+    function renderOverviewTab() {
+      const activeDay = workoutData[activeDayIndex];
+      const activeComp = getDayCompletion(activeDay);
+      const weeklyKg = calculateWeeklyVolumeKg();
+      // Target reference bar fill (e.g., 12,000 kg weekly target)
+      const volumeFillPct = weeklyKg === 0 ? 58 : Math.min(100, Math.max(12, Math.round((weeklyKg / 12000) * 100)));
+      const displayVolume = weeklyKg > 0 ? weeklyKg.toLocaleString("pt-BR") : "0";
+
+      // Secondary featured workout (Upper / Lower block)
+      const upperDay = workoutData[4]; // Dia 5: Upper
+      const upperComp = getDayCompletion(upperDay);
+
+      return `
+        <!-- Top Header (Matching "Workouts" + 2 Circular Action Buttons) -->
+        <header class="flex items-center justify-between pt-1 pb-2">
+          <h1 class="font-display text-[32px] font-extrabold text-white tracking-tight">Treinos</h1>
+          <div class="flex items-center gap-2.5">
+            <button onclick="switchNavTab('stats')" class="icon-circle-btn" title="Volume e Ajustes" aria-label="Volume e Ajustes">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="4" y1="7" x2="20" y2="7"></line>
+                <circle cx="9" cy="7" r="2" fill="#1E1E24"></circle>
+                <line x1="4" y1="17" x2="20" y2="17"></line>
+                <circle cx="15" cy="17" r="2" fill="#1E1E24"></circle>
+              </svg>
+            </button>
+            <button onclick="openWeightModal()" class="icon-circle-btn" title="Registrar Peso Corporal" aria-label="Registrar Peso Corporal">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Row 1: Two Square Bento Cards (Active Session + Body Weight) -->
+        <div class="grid grid-cols-2 gap-3.5">
+          <!-- Card A: Featured Workout Card -->
+          <div onclick="openDayWorkout(${activeDayIndex})" class="bento-card bento-card-interactive p-5 flex flex-col justify-between min-h-[168px] cursor-pointer">
+            <div class="flex items-start justify-between">
+              ${renderProgressRing(activeDay.dayNum, activeComp.pct, 54, 3.5)}
+              <span class="text-[#5A5A62] mt-1">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="4" y1="8" x2="20" y2="8"></line>
+                  <circle cx="10" cy="8" r="2" fill="#18181D"></circle>
+                  <line x1="4" y1="16" x2="20" y2="16"></line>
+                  <circle cx="15" cy="16" r="2" fill="#18181D"></circle>
+                </svg>
+              </span>
+            </div>
+            <div class="mt-4">
+              <h2 class="font-display text-[17px] font-bold text-white leading-tight truncate">
+                ${activeDay.shortTitle} • ${activeDay.fullTitle.split("—")[0].trim()}
+              </h2>
+              <p class="text-xs font-medium text-[#8E8E93] mt-1">
+                ${activeDay.weekdayHint} ${activeDay.type === "workout" ? `• ${activeComp.completed}/${activeComp.total} séries` : "• Day Off"}
+              </p>
+            </div>
+          </div>
+
+          <!-- Card B: Body Weight Metric Card -->
+          <div onclick="openWeightModal()" class="bento-card bento-card-interactive p-5 flex flex-col justify-between min-h-[168px] cursor-pointer">
+            <div class="flex items-start justify-between">
+              <div class="flex items-baseline gap-1.5 pt-1">
+                <span class="font-display text-[36px] sm:text-[40px] font-extrabold text-white leading-none tabular-nums">
+                  ${Number(bodyWeightData.weight).toFixed(1).replace(".0", "")}
+                </span>
+                <span class="text-base font-semibold text-[#8E8E93]">kg</span>
+              </div>
+              <span class="text-[#5A5A62] mt-1">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="4" y1="8" x2="20" y2="8"></line>
+                  <circle cx="14" cy="8" r="2" fill="#18181D"></circle>
+                  <line x1="4" y1="16" x2="20" y2="16"></line>
+                  <circle cx="9" cy="16" r="2" fill="#18181D"></circle>
+                </svg>
+              </span>
+            </div>
+            <div class="mt-4">
+              <h2 class="font-display text-[17px] font-bold text-white leading-tight">
+                Peso corporal
+              </h2>
+              <p class="text-xs font-medium text-[#8E8E93] mt-1">
+                Atualizado ${formatRelativeTime(bodyWeightData.updatedAt)}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Wide 3-Month Dot Matrix Consistency Card -->
+        <div onclick="openDayWorkout(4)" class="bento-card bento-card-interactive p-5 sm:p-6 cursor-pointer">
+          ${renderThreeMonthDotMatrix()}
+          <div class="flex items-center justify-between pt-1">
+            <div class="flex items-center gap-3.5">
+              ${renderProgressRing(upperDay.dayNum, upperComp.pct, 46, 3)}
+              <div>
+                <h2 class="font-display text-[17px] font-bold text-white leading-tight">
+                  Upper + Lower + PPL
+                </h2>
+                <p class="text-xs font-medium text-[#8E8E93] mt-0.5">
+                  ${completedDates.length} sessões registradas no ciclo
+                </p>
+              </div>
+            </div>
+            <span class="text-[#5A5A62]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="4" y1="8" x2="20" y2="8"></line>
+                <circle cx="10" cy="8" r="2" fill="#18181D"></circle>
+                <line x1="4" y1="16" x2="20" y2="16"></line>
+                <circle cx="15" cy="16" r="2" fill="#18181D"></circle>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <!-- Row 3: Horizontal Split Progress Bar Card (Volume Levantado) -->
+        <div onclick="switchNavTab('stats')" class="bento-card bento-card-interactive relative overflow-hidden p-5 cursor-pointer">
+          <!-- Proportional Subtle Lighter Fill Bar (Matching Reference Image's "Volume lifted" split) -->
+          <div class="absolute inset-y-0 left-0 bg-white/[0.045] pointer-events-none transition-all duration-500"
+            style="width: ${volumeFillPct}%;"></div>
+
+          <div class="relative z-10 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-[16px] font-bold text-white leading-tight">Volume levantado</h2>
+              <p class="text-xs font-medium text-[#8E8E93] mt-1">Últimos 7 dias (séries concluídas)</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex items-baseline gap-1">
+                <span class="font-display text-[26px] sm:text-[28px] font-extrabold text-white tabular-nums">
+                  ${displayVolume}
+                </span>
+                <span class="text-sm font-semibold text-[#8E8E93]">kg</span>
+              </div>
+              <span class="text-[#5A5A62]">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="4" y1="8" x2="20" y2="8"></line>
+                  <circle cx="12" cy="8" r="2" fill="#18181D"></circle>
+                  <line x1="4" y1="16" x2="20" y2="16"></line>
+                  <circle cx="16" cy="16" r="2" fill="#18181D"></circle>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Full 7-Day Split List (PPL + Descanso + Upper / Lower) -->
+        <div class="pt-2">
+          <div class="flex items-center justify-between px-1 mb-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#8E8E93]">Divisão Semanal (7 Dias)</h3>
+            <span class="text-[11px] font-medium text-[#5A5A62]">5–9 reps • RIR 1 → 0</span>
+          </div>
+          <div class="space-y-2.5">
+            ${workoutData.map((day, idx) => {
+              const comp = getDayCompletion(day);
+              const isWorkout = day.type === "workout";
+              return `
+                <div onclick="openDayWorkout(${idx})"
+                  class="bento-card bento-card-interactive px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    ${isWorkout
+                      ? renderProgressRing(day.dayNum, comp.pct, 42, 3)
+                      : `<div class="w-[42px] h-[42px] rounded-full bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-xs font-bold text-[#8E8E93] shrink-0">${day.dayNum}</div>`
+                    }
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <h4 class="font-display text-[15px] font-bold text-white truncate">
+                          ${day.shortTitle} — ${day.fullTitle}
+                        </h4>
+                      </div>
+                      <p class="text-xs text-[#8E8E93] truncate mt-0.5">
+                        ${isWorkout
+                          ? `${day.exercises.length} exercícios • ${comp.completed}/${comp.total} séries feitas`
+                          : day.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                  <svg class="w-4 h-4 text-[#5A5A62] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: WORKOUT EXECUTION & SHORTS (WITH PRINCIPAL / ALTERNATIVA TOGGLE)
+    // =========================================================================
+    function renderWorkoutTab() {
+      const day = workoutData[activeDayIndex];
+      const comp = getDayCompletion(day);
+      const altCount = day.type === "workout"
+        ? day.exercises.filter(ex => getSelectedVariant(day.id, ex.order) === "alt").length
+        : 0;
+
+      const dayPills = workoutData.map((d, idx) => {
+        const isSelected = idx === activeDayIndex;
+        return `
+          <button onclick="selectWorkoutDay(${idx})"
+            class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+              isSelected
+                ? "bg-white text-[#0D0D10]"
+                : "bg-[#18181D] text-[#8E8E93] border border-white/[0.06] hover:text-white"
+            }">
+            ${d.dayNum}. ${d.shortTitle}
+          </button>
+        `;
+      }).join("");
+
+      let bodyContent = "";
+
+      if (day.type === "rest") {
+        bodyContent = `
+          <div class="space-y-3">
+            ${day.recoveryItems.map((item, idx) => `
+              <div class="bento-card p-5">
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="w-7 h-7 rounded-full bg-white/[0.07] text-white text-xs font-bold flex items-center justify-center">
+                    0${idx + 1}
+                  </span>
+                  <h3 class="font-display text-base font-bold text-white">${item.title}</h3>
+                </div>
+                <p class="text-xs text-[#8E8E93] leading-relaxed">${item.desc}</p>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        bodyContent = `
+          <!-- Batch Controls Bar -->
+          <div class="bento-card p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button onclick="setDayVariantsBatch('${day.id}', 'main')"
+                class="px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors ${
+                  altCount === 0 ? "bg-white text-[#0D0D10]" : "bg-[#222229] text-[#8E8E93] hover:text-white"
+                }">
+                Principais
+              </button>
+              <button onclick="setDayVariantsBatch('${day.id}', 'alt')"
+                class="px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors ${
+                  altCount === day.exercises.length ? "bg-white text-[#0D0D10]" : "bg-[#222229] text-[#8E8E93] hover:text-white"
+                }">
+                Alternativas (${altCount}/${day.exercises.length})
+              </button>
+            </div>
+            <button id="loadAllVideosBtn" onclick="loadAllDayVideos()"
+              class="px-3 py-1.5 rounded-full bg-[#222229] hover:bg-[#2B2B34] text-[11px] font-semibold text-[#8E8E93] hover:text-white transition-colors">
+              Carregar Vídeos
+            </button>
+          </div>
+
+          <!-- Exercise Cards -->
+          <div class="space-y-3.5">
+            ${day.exercises.map(ex => {
+              const variantKey = getSelectedVariant(day.id, ex.order);
+              const isAlt = variantKey === "alt";
+              const activeEx = ex[variantKey];
+              const otherEx = isAlt ? ex.main : ex.alt;
+
+              const s1 = savedLogs[`${day.id}_ex${ex.order}_${variantKey}_s1`] || { kg: "", reps: "", done: false };
+              const s2 = savedLogs[`${day.id}_ex${ex.order}_${variantKey}_s2`] || { kg: "", reps: "", done: false };
+              const doneSets = (s1.done ? 1 : 0) + (s2.done ? 1 : 0);
+
+              return `
+                <article class="bento-card p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row gap-4 items-start">
+                    
+                    <!-- Lazy 9:16 YouTube Short -->
+                    ${renderShortMediaBox(day.id, ex.order, variantKey, activeEx)}
+
+                    <!-- Exercise Details & Minimalist Set Inputs -->
+                    <div class="flex-1 w-full flex flex-col justify-between self-stretch">
+                      <div>
+                        <!-- Top Row: Number Ring + Segmented Pill Toggle -->
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                          <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-full border text-xs font-bold flex items-center justify-center ${
+                              doneSets === 2
+                                ? "bg-white text-[#0D0D10] border-white"
+                                : "bg-white/[0.04] text-white border-white/15"
+                            }">
+                              ${doneSets === 2 ? "✓" : ex.order}
+                            </span>
+                            <span class="text-xs font-semibold text-[#8E8E93]">${ex.muscle}</span>
+                          </div>
+
+                          <!-- Segmented Pill Switch (Principal | Alternativa) -->
+                          <div class="inline-flex rounded-full bg-[#111115] p-0.5 border border-white/[0.06]">
+                            <button type="button" onclick="setExerciseVariant('${day.id}', ${ex.order}, 'main')"
+                              class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all ${
+                                !isAlt ? "bg-white text-[#0D0D10]" : "text-[#8E8E93] hover:text-white"
+                              }">
+                              Principal
+                            </button>
+                            <button type="button" onclick="setExerciseVariant('${day.id}', ${ex.order}, 'alt')"
+                              class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all ${
+                                isAlt ? "bg-white text-[#0D0D10]" : "text-[#8E8E93] hover:text-white"
+                              }">
+                              Alternativa
+                            </button>
+                          </div>
+                        </div>
+
+                        <!-- Exercise Title & Equipment -->
+                        <h3 class="font-display text-[18px] font-bold text-white leading-snug">
+                          ${activeEx.name}
+                        </h3>
+                        <p class="text-[11px] font-medium text-[#8E8E93] mt-0.5">
+                          ${activeEx.equipment} • <button type="button" onclick="setExerciseVariant('${day.id}', ${ex.order}, '${isAlt ? "main" : "alt"}')" class="underline decoration-white/25 hover:text-white">Trocar p/ ${otherEx.name}</button>
+                        </p>
+
+                        <!-- Technical Cue -->
+                        <p class="text-xs text-[#8E8E93] leading-relaxed mt-2.5 mb-3.5">
+                          ${activeEx.notes}
+                        </p>
+                      </div>
+
+                      <!-- Dark Pill Set Tracker Rows -->
+                      <div class="bg-[#111115] border border-white/[0.05] rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] font-medium text-[#8E8E93] px-1">
+                          <span>${ex.reps}</span>
+                          <span>${ex.rir}</span>
+                        </div>
+
+                        <!-- Série 1 -->
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-semibold text-[#8E8E93] w-20 shrink-0">Série 1</span>
+                          <div class="flex items-center bg-[#18181D] border border-white/[0.07] rounded-xl px-2.5 py-1.5 w-20">
+                            <input type="number" step="0.5" placeholder="0" value="${s1.kg}"
+                              oninput="updateLog('${day.id}', ${ex.order}, '${variantKey}', 1, 'kg', this.value)"
+                              class="w-full bg-transparent text-xs font-bold text-white tabular-nums focus:outline-none" />
+                            <span class="text-[10px] text-[#5A5A62] ml-1">kg</span>
+                          </div>
+                          <div class="flex items-center bg-[#18181D] border border-white/[0.07] rounded-xl px-2.5 py-1.5 w-20">
+                            <input type="number" placeholder="0" value="${s1.reps}"
+                              oninput="updateLog('${day.id}', ${ex.order}, '${variantKey}', 1, 'reps', this.value)"
+                              class="w-full bg-transparent text-xs font-bold text-white tabular-nums focus:outline-none" />
+                            <span class="text-[10px] text-[#5A5A62] ml-1">rep</span>
+                          </div>
+                          <button onclick="toggleSetDone('${day.id}', ${ex.order}, '${variantKey}', 1)"
+                            aria-label="Concluir Série 1"
+                            class="ml-auto w-8 h-8 rounded-full border flex items-center justify-center text-xs font-bold transition-all ${
+                              s1.done
+                                ? "bg-white text-[#0D0D10] border-white"
+                                : "bg-[#18181D] text-[#8E8E93] border-white/10 hover:border-white/30"
+                            }">
+                            ✓
+                          </button>
+                        </div>
+
+                        <!-- Série 2 -->
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-semibold text-white w-20 shrink-0">Série 2</span>
+                          <div class="flex items-center bg-[#18181D] border border-white/[0.07] rounded-xl px-2.5 py-1.5 w-20">
+                            <input type="number" step="0.5" placeholder="0" value="${s2.kg}"
+                              oninput="updateLog('${day.id}', ${ex.order}, '${variantKey}', 2, 'kg', this.value)"
+                              class="w-full bg-transparent text-xs font-bold text-white tabular-nums focus:outline-none" />
+                            <span class="text-[10px] text-[#5A5A62] ml-1">kg</span>
+                          </div>
+                          <div class="flex items-center bg-[#18181D] border border-white/[0.07] rounded-xl px-2.5 py-1.5 w-20">
+                            <input type="number" placeholder="0" value="${s2.reps}"
+                              oninput="updateLog('${day.id}', ${ex.order}, '${variantKey}', 2, 'reps', this.value)"
+                              class="w-full bg-transparent text-xs font-bold text-white tabular-nums focus:outline-none" />
+                            <span class="text-[10px] text-[#5A5A62] ml-1">rep</span>
+                          </div>
+                          <button onclick="toggleSetDone('${day.id}', ${ex.order}, '${variantKey}', 2)"
+                            aria-label="Concluir Série 2"
+                            class="ml-auto w-8 h-8 rounded-full border flex items-center justify-center text-xs font-bold transition-all ${
+                              s2.done
+                                ? "bg-white text-[#0D0D10] border-white"
+                                : "bg-[#18181D] text-[#8E8E93] border-white/10 hover:border-white/30"
+                            }">
+                            ✓
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      return `
+        <!-- Header with Back-to-Overview Button -->
+        <header class="flex items-center justify-between pt-1">
+          <div class="flex items-center gap-3">
+            <button onclick="switchNavTab('overview')" class="icon-circle-btn" aria-label="Voltar">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <div>
+              <h1 class="font-display text-2xl font-extrabold text-white leading-tight">${day.shortTitle}</h1>
+              <p class="text-xs text-[#8E8E93]">${day.fullTitle}</p>
+            </div>
+          </div>
+          ${day.type === "workout" ? renderProgressRing(`${comp.pct}%`, comp.pct, 48, 3) : ""}
+        </header>
+
+        <!-- Horizontal Day Switcher Pills -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar py-1">
+          ${dayPills}
+        </div>
+
+        <!-- Session Summary Card -->
+        <div class="bento-card p-4">
+          <p class="text-xs text-[#8E8E93] leading-relaxed">
+            <strong class="text-white">Foco:</strong> ${day.focus}
+          </p>
+        </div>
+
+        ${bodyContent}
+      `;
+    }
+
+    // =========================================================================
+    // TAB 3: VOLUME & STATISTICS (SPLIT PROGRESS BARS + BACKUP)
+    // =========================================================================
+    function renderStatsTab() {
+      const weeklyKg = calculateWeeklyVolumeKg();
+      const muscleGroups = [
+        { name: "Peitoral", target: 10, pct: 100 },
+        { name: "Costas (Dorsal / Upper)", target: 10, pct: 100 },
+        { name: "Quadríceps", target: 8, pct: 80 },
+        { name: "Posterior de Coxa", target: 8, pct: 80 },
+        { name: "Ombros (Deltoide)", target: 6, pct: 60 },
+        { name: "Bíceps", target: 4, pct: 40 },
+        { name: "Tríceps", target: 4, pct: 40 },
+        { name: "Glúteo & Panturrilha", target: 8, pct: 80 }
+      ];
+
+      return `
+        <header class="flex items-center justify-between pt-1 pb-2">
+          <h1 class="font-display text-[32px] font-extrabold text-white tracking-tight">Volume</h1>
+          <span class="px-3 py-1 rounded-full bg-[#18181D] border border-white/[0.06] text-xs font-semibold text-[#8E8E93]">
+            58 séries/sem
+          </span>
+        </header>
+
+        <!-- Total Lifted Volume Split Card -->
+        <div class="bento-card relative overflow-hidden p-5">
+          <div class="absolute inset-y-0 left-0 bg-white/[0.045] pointer-events-none" style="width: 65%;"></div>
+          <div class="relative z-10 flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-base font-bold text-white">Tonelagem Semanal</h2>
+              <p class="text-xs text-[#8E8E93] mt-0.5">Soma de carga × repetições marcadas</p>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span class="font-display text-3xl font-extrabold text-white tabular-nums">
+                ${weeklyKg.toLocaleString("pt-BR")}
+              </span>
+              <span class="text-sm font-semibold text-[#8E8E93]">kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Muscle Group Weekly Sets Split Cards (Matching Reference Split Progress Style) -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[#8E8E93] px-1">Séries Válidas por Grupo Muscular</h3>
+          ${muscleGroups.map(m => `
+            <div class="bento-card relative overflow-hidden px-5 py-3.5">
+              <div class="absolute inset-y-0 left-0 bg-white/[0.04] pointer-events-none" style="width: ${m.pct}%;"></div>
+              <div class="relative z-10 flex items-center justify-between">
+                <span class="font-display text-sm font-bold text-white">${m.name}</span>
+                <div class="flex items-baseline gap-1">
+                  <span class="font-display text-lg font-extrabold text-white tabular-nums">${m.target}</span>
+                  <span class="text-xs font-medium text-[#8E8E93]">séries</span>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- Methodology Card -->
+        <div class="bento-card p-5 space-y-2">
+          <h3 class="font-display text-base font-bold text-white">Diretrizes de Execução</h3>
+          <p class="text-xs text-[#8E8E93] leading-relaxed">
+            • <strong class="text-white">Faixa de Repetições:</strong> 5 a 9 repetições válidas após 1–2 séries de aquecimento.<br/>
+            • <strong class="text-white">Intensidade:</strong> Série 1 com 1 repetição na reserva (RIR 1); Série 2 até a falha técnica (RIR 0).<br/>
+            • <strong class="text-white">Progressão:</strong> Ao atingir 9 reps limpas na Série 1, aumente 2kg a 5kg no próximo ciclo.
+          </p>
+        </div>
+
+        <!-- Backup & Reset Controls -->
+        <div class="bento-card p-5 space-y-3">
+          <h3 class="font-display text-base font-bold text-white">Backup & Dados</h3>
+          <p class="text-xs text-[#8E8E93]">Exporte suas cargas, variações selecionadas e histórico em JSON.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="exportLogsJSON()"
+              class="px-4 py-2.5 rounded-2xl bg-white text-[#0D0D10] text-xs font-bold hover:bg-neutral-200 transition-colors">
+              Exportar JSON
+            </button>
+            <label class="px-4 py-2.5 rounded-2xl bg-[#222229] text-white border border-white/10 text-xs font-semibold cursor-pointer hover:bg-[#2A2A32] transition-colors">
+              Importar JSON
+              <input type="file" accept=".json" onchange="importLogsJSON(event)" class="hidden" />
+            </label>
+            <button onclick="clearSavedLogs()"
+              class="px-4 py-2.5 rounded-2xl bg-[#18181D] text-[#8E8E93] hover:text-white border border-white/[0.06] text-xs font-semibold ml-auto">
+              Zerar Cargas
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: DEDICATED CIRCULAR REST TIMER
+    // =========================================================================
+    let timerTotalSeconds = 120;
+    let timerSeconds = 120;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function renderTimerTab() {
+      const size = 230;
+      const stroke = 6;
+      const radius = (size - stroke) / 2;
+      const circumference = 2 * Math.PI * radius;
+      const ratio = timerTotalSeconds > 0 ? timerSeconds / timerTotalSeconds : 0;
+      const offset = circumference - ratio * circumference;
+
+      return `
+        <header class="flex items-center justify-between pt-1 pb-2">
+          <h1 class="font-display text-[32px] font-extrabold text-white tracking-tight">Descanso</h1>
+          <span class="px-3 py-1 rounded-full bg-[#18181D] border border-white/[0.06] text-xs font-semibold text-[#8E8E93]">
+            Entre séries
+          </span>
+        </header>
+
+        <div class="bento-card p-8 flex flex-col items-center justify-center">
+          <!-- Large Circular Countdown Ring -->
+          <div class="relative inline-flex items-center justify-center my-2" style="width:${size}px;height:${size}px;">
+            <svg class="-rotate-90" width="${size}" height="${size}">
+              <circle cx="${size / 2}" cy="${size / 2}" r="${radius}"
+                fill="transparent" stroke="rgba(255,255,255,0.08)" stroke-width="${stroke}" />
+              <circle id="timerRingCircle" cx="${size / 2}" cy="${size / 2}" r="${radius}"
+                fill="transparent" stroke="#FFFFFF" stroke-width="${stroke}" stroke-linecap="round"
+                stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+                style="transition: stroke-dashoffset 0.3s linear;" />
+            </svg>
+            <div class="absolute flex flex-col items-center">
+              <span id="bigTimerDisplay" class="font-display text-5xl font-extrabold text-white tabular-nums tracking-tight">
+                ${formatTime(timerSeconds)}
+              </span>
+              <span class="text-xs font-medium text-[#8E8E93] mt-1">
+                ${timerRunning ? "Em andamento" : "Pronto"}
+              </span>
+            </div>
+          </div>
+
+          <!-- Quick Preset Pills -->
+          <div class="flex items-center gap-2 mt-6">
+            <button onclick="startTimer(90)" class="px-4 py-2 rounded-full bg-[#222229] hover:bg-[#2B2B34] text-xs font-bold text-white">1:30</button>
+            <button onclick="startTimer(120)" class="px-4 py-2 rounded-full bg-[#222229] hover:bg-[#2B2B34] text-xs font-bold text-white">2:00</button>
+            <button onclick="startTimer(180)" class="px-4 py-2 rounded-full bg-[#222229] hover:bg-[#2B2B34] text-xs font-bold text-white">3:00</button>
+          </div>
+
+          <!-- Primary Controls -->
+          <div class="flex items-center gap-3 w-full max-w-xs mt-5">
+            <button onclick="adjustTimer(-15)" class="w-12 h-12 rounded-2xl bg-[#222229] text-xs font-bold text-[#8E8E93] hover:text-white">
+              -15s
+            </button>
+            <button onclick="toggleTimerPause()"
+              class="flex-1 h-12 rounded-2xl bg-white text-[#0D0D10] text-sm font-extrabold hover:bg-neutral-200 transition-colors">
+              ${timerRunning ? "Pausar" : "Iniciar"}
+            </button>
+            <button onclick="adjustTimer(15)" class="w-12 h-12 rounded-2xl bg-[#222229] text-xs font-bold text-[#8E8E93] hover:text-white">
+              +15s
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateTimerUI() {
+      const miniPill = document.getElementById("miniTimerPill");
+      const miniText = document.getElementById("miniTimerText");
+
+      if (miniPill && miniText) {
+        if (timerRunning && currentNavTab !== "timer") {
+          miniPill.classList.remove("hidden");
+          miniText.textContent = formatTime(timerSeconds);
+        } else {
+          miniPill.classList.add("hidden");
+        }
+      }
+
+      if (currentNavTab === "timer") {
+        renderCurrentTab();
+      }
+    }
+
+    function startTimer(seconds) {
+      clearInterval(timerInterval);
+      timerTotalSeconds = seconds;
+      timerSeconds = seconds;
+      timerRunning = true;
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          showToast("Descanso finalizado! Próxima série.");
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function toggleTimerPause() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        updateTimerUI();
+      } else {
+        if (timerSeconds === 0) {
+          timerTotalSeconds = 120;
+          timerSeconds = 120;
+        }
+        timerRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            showToast("Descanso finalizado! Próxima série.");
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+    }
+
+    function adjustTimer(delta) {
+      timerSeconds = Math.max(0, timerSeconds + delta);
+      if (timerSeconds > timerTotalSeconds) timerTotalSeconds = timerSeconds;
+      updateTimerUI();
+    }
+
+    // =========================================================================
+    // NAVIGATION, MODALS & BACKUP ACTIONS
+    // =========================================================================
+    function switchNavTab(tab) {
+      currentNavTab = tab;
+      renderCurrentTab();
+      updateNavBarState();
+      updateTimerUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openDayWorkout(dayIdx) {
+      activeDayIndex = dayIdx;
+      switchNavTab("workout");
+    }
+
+    function selectWorkoutDay(dayIdx) {
+      activeDayIndex = dayIdx;
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateNavBarState() {
+      const tabs = ["overview", "workout", "stats", "timer"];
+      tabs.forEach(t => {
+        const el = document.getElementById(`nav-${t}`);
+        if (!el) return;
+        if (t === currentNavTab) {
+          el.classList.add("text-white");
+          el.classList.remove("text-[#5A5A62]");
+        } else {
+          el.classList.remove("text-white");
+          el.classList.add("text-[#5A5A62]");
+        }
+      });
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById("mainView");
+      if (!container) return;
+
+      if (currentNavTab === "overview") {
+        container.innerHTML = renderOverviewTab();
+      } else if (currentNavTab === "workout") {
+        container.innerHTML = renderWorkoutTab();
+      } else if (currentNavTab === "stats") {
+        container.innerHTML = renderStatsTab();
+      } else if (currentNavTab === "timer") {
+        container.innerHTML = renderTimerTab();
+      }
+    }
+
+    function openWeightModal() {
+      const modal = document.getElementById("weightModal");
+      const input = document.getElementById("bodyWeightInput");
+      if (input) input.value = bodyWeightData.weight;
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeWeightModal() {
+      const modal = document.getElementById("weightModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function saveBodyWeight() {
+      const input = document.getElementById("bodyWeightInput");
+      const val = parseFloat(input.value);
+      if (!isNaN(val) && val > 20 && val < 350) {
+        bodyWeightData = { weight: val, updatedAt: Date.now() };
+        persistAll();
+        closeWeightModal();
+        renderCurrentTab();
+        showToast(`Peso atualizado para ${val.toFixed(1)} kg`);
+      }
+    }
+
+    function exportLogsJSON() {
+      const payload = {
+        logs: savedLogs,
+        variants: selectedVariants,
+        bodyWeight: bodyWeightData,
+        dates: completedDates
+      };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+      const a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", `treinos_ppl_ul_${new Date().toISOString().slice(0, 10)}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("Backup JSON exportado!");
+    }
+
+    function importLogsJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data && typeof data === "object") {
+            if (data.logs) savedLogs = data.logs;
+            if (data.variants) selectedVariants = data.variants;
+            if (data.bodyWeight) bodyWeightData = data.bodyWeight;
+            if (data.dates) completedDates = data.dates;
+            persistAll();
+            renderCurrentTab();
+            showToast("Dados importados com sucesso!");
+          }
+        } catch (err) {
+          showToast("Arquivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearSavedLogs() {
+      savedLogs = {};
+      persistAll();
+      renderCurrentTab();
+      showToast("Cargas registradas foram zeradas.");
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      const text = document.getElementById("toastMessage");
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => banner.classList.add("hidden"), 2600);
+    }
+
+    // Boot Application
+    updateNavBarState();
+    renderCurrentTab();
+  </script>
+</body>
+</html>
